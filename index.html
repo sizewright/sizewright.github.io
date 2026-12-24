@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>US Ring Size to Inner Diameter Chart with Casting Shrinkage | Sizewright</title>
+<meta name="description" content="US ring size to inner diameter and circumference chart (sizes 3 to 15, half sizes), with a casting shrinkage scale calculator for 3D printed wax and resin models.">
+<style>
+:root{--bg:#faf8f4;--ink:#1d1b18;--mute:#6b655c;--line:#ddd6ca;--card:#fff;--accent:#8a5a12}
+@media (prefers-color-scheme:dark){:root{--bg:#16140f;--ink:#f1ece2;--mute:#a59d90;--line:#37322a;--card:#1f1c16;--accent:#e0b060}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Georgia,"Times New Roman",serif}
+main{max-width:860px;margin:0 auto;padding:32px 16px 64px}
+h1{font-size:clamp(28px,5vw,42px);line-height:1.15;margin:8px 0 12px;text-wrap:balance}
+h2{font-size:22px;margin:40px 0 10px}
+p{margin:0 0 12px;max-width:65ch}
+.brand{font:600 13px/1 system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+.lede{color:var(--mute);font-size:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px;margin:16px 0}
+label{font:600 13px system-ui,sans-serif;display:block;margin-bottom:4px;color:var(--mute)}
+input,select{font:16px system-ui,sans-serif;padding:9px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);width:100%}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.out{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:16px}
+.out div{border-top:2px solid var(--accent);padding-top:8px}
+.out b{display:block;font:600 24px system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.out span{font:13px system-ui,sans-serif;color:var(--mute)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font:14px system-ui,sans-serif;font-variant-numeric:tabular-nums}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--mute);font-weight:600}
+small,.note{color:var(--mute);font:13px/1.5 system-ui,sans-serif}
+a{color:var(--accent)}
+ul{padding-left:20px;max-width:65ch}
+</style>
+</head>
+<body>
+<main>
+<div class="brand">Sizewright</div>
+<h1>US ring size to inner diameter, with casting shrinkage</h1>
+<p class="lede">A reference for jewelers who 3D print wax or resin patterns: the inner diameter each US size needs, and how much to scale the model so the cast ring comes out at that size.</p>
+
+<div class="card">
+  <div class="row">
+    <div><label for="size">US ring size</label><select id="size"></select></div>
+    <div><label for="shrink">Total shrinkage, %</label><input id="shrink" type="number" min="0" max="10" step="0.1" value="2"></div>
+  </div>
+  <div class="out">
+    <div><b id="o-id">–</b><span>finished inner diameter, mm</span></div>
+    <div><b id="o-circ">–</b><span>inner circumference, mm</span></div>
+    <div><b id="o-scale">–</b><span>scale the model to</span></div>
+    <div><b id="o-print">–</b><span>inner diameter to print, mm</span></div>
+  </div>
+  <p class="note" style="margin-top:14px">Scale = 100 ÷ (100 − shrinkage). Shrinkage depends on your resin, investment and alloy; measure it on a test ring and use your own number.</p>
+</div>
+
+<h2>Full chart</h2>
+<p>Inner diameter = 11.63 mm + 0.8128 mm × US size. Circumference = diameter × π.</p>
+<div class="scroll"><table id="chart"><thead><tr><th>US size</th><th>Inner Ø mm</th><th>Circumference mm</th><th>Print Ø at 1.5%</th><th>Print Ø at 2%</th><th>Print Ø at 2.5%</th></tr></thead><tbody></tbody></table></div>
+
+<h2>Why not scale one ring to every size?</h2>
+<p>Scaling a size 10 down to a size 6 shrinks everything, not only the hole: the shank gets thinner, the signet face gets smaller, and the weight you quoted changes. A ring drawn at its own size keeps the wall and the face exactly as designed.</p>
+
+<h2>Ring blanks drawn at every size</h2>
+<p>Sizewright packs are plain casting blanks with every US size from 4 to 14 generated separately, in STL and STEP, with a metal weight chart for each file.</p>
+<ul id="links">
+  <li>Signet ring blanks: 6 face shapes, solid and hollow-back</li>
+  <li>Wedding band blanks: 4 profiles, 6 widths</li>
+  <li>Plain cross pendants: 3 styles, 5 heights</li>
+</ul>
+<p class="note" id="store-note">Store listings are being published. Links will appear here.</p>
+<p class="note">The models are designed programmatically with AI assistance and checked digitally (watertight, wall thickness, inner diameter). They are not physically cast by the seller, so run one test piece before production.</p>
+</main>
+<script>
+const idOf=s=>11.63+0.8128*s;
+const sel=document.getElementById('size'),tb=document.querySelector('#chart tbody');
+for(let s=3;s<=15;s+=0.5){
+  const o=document.createElement('option');o.value=s;o.textContent=s;if(s===9)o.selected=true;sel.appendChild(o);
+  const d=idOf(s),tr=document.createElement('tr');
+  tr.innerHTML=`<td>${s}</td><td>${d.toFixed(2)}</td><td>${(d*Math.PI).toFixed(2)}</td>`+[1.5,2,2.5].map(k=>`<td>${(d*100/(100-k)).toFixed(2)}</td>`).join('');
+  tb.appendChild(tr);
+}
+function upd(){
+  const s=+sel.value,k=Math.min(10,Math.max(0,+document.getElementById('shrink').value||0)),d=idOf(s),f=100/(100-k);
+  document.getElementById('o-id').textContent=d.toFixed(2);
+  document.getElementById('o-circ').textContent=(d*Math.PI).toFixed(2);
+  document.getElementById('o-scale').textContent=(f*100).toFixed(2)+'%';
+  document.getElementById('o-print').textContent=(d*f).toFixed(2);
+}
+sel.addEventListener('change',upd);document.getElementById('shrink').addEventListener('input',upd);upd();
+</script>
+</body>
+</html>
